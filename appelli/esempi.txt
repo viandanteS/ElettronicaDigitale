@@ -1,0 +1,113 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity prova is
+    Port (A,B: in STD_LOGIC_VECTOR(3 downto 0);
+          c: in STD_LOGIC;
+          S: out STD_LOGIC_VECTOR(4 downto 0));
+end prova;
+
+architecture Behavioral of prova is
+signal p,g:STD_LOGIC_VECTOR(4 downto 0);
+signal c1:STD_LOGIC_VECTOR(5 downto 0);
+signal NVAL: STD_LOGIC_VECTOR (3 downto 0);
+begin
+    with c select
+        NVAL<="0001" when '0',
+        "0010" when '1',
+        (others=>'X') when others;
+    c1(0)<='0';
+    p<=(A(3) xor '0') & (A xor NVAL);
+    g<=(A(3) and '0') & (A and NVAL);
+    c1(5 downto 1)<=g or (p and c1(4 downto 0));
+    S<=p xor c1(4 downto 0);
+    
+end Behavioral;
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity prova is
+    port (A,B: in STD_LOGIC_VECTOR(7 downto 0);
+          c: in STD_LOGIC_VECTOR(1 downto 0); 
+          S: out STD_LOGIC_VECTOR(8 downto 0));
+end prova;
+
+architecture Behavioral of prova is
+signal p,g:STD_LOGIC_VECTOR(8 downto 0);
+signal r:STD_LOGIC_VECTOR(9 downto 0);
+
+signal val1,val2:STD_LOGIC_VECTOR(7 downto 0);
+
+begin
+    with c select
+        val1<=A when "00",
+        not(A) when "01",
+        B when "10",
+        not(B) when "11",
+        (others=>'X') when others;
+    with c(0) select
+        val2<="00000001" when '0',
+        "00000100" when '1',
+        (others=>'X') when others;
+    r(0)<='0';
+    p<=(val1(7)xor val2(7)) & (val1 xor val2);
+    g<=(val1(7)and val2(7)) & (val1 and val2);
+    r(9 downto 1)<=g or(p and r(8 downto 0));
+    S<=p xor r(8 downto 0);
+end Behavioral;
+
+
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.STD_LOGIC_ARITH.ALL;
+
+entity simulazione is
+--  Port ( );
+end simulazione;
+
+architecture Behavioral of simulazione is 
+    component prova is
+        Port (A,B: in STD_LOGIC_VECTOR(7 downto 0);
+              c: in STD_LOGIC_VECTOR(1 downto 0);
+              S: out STD_LOGIC_VECTOR(8 downto 0));
+    end component;
+    signal IA,IB: STD_LOGIC_VECTOR (7 downto 0);
+    signal cs: STD_LOGIC_VECTOR (8 downto 0);
+    signal Ic: STD_LOGIC_VECTOR(1 downto 0);
+begin
+    prov: prova port map (A=>IA,B=>IB,c=>Ic,S=>cs);
+    process begin
+            Ic<="01";
+            for j in -8 to 7 loop
+                IA<=conv_std_logic_vector(j,8);
+                for i in -8 to 7 loop
+                      IB<=conv_std_logic_vector(i,8);
+                wait for 10ns;
+                end loop;
+            end loop;
+   end process;
+
+
+end Behavioral;
+
+
+    process (clk,clear)
+    begin
+        if (clear='1') then
+            IA<=(others=>'0');
+            IB<=(others=>'0');
+            S<=(others=>'0');
+        elsif rising_edge(clk) then
+            if (reset='1')then
+                    IA<=(others=>'0');
+                    IB<=(others=>'0');
+                    S<=(others=>'0');
+            else
+               IA<=A;
+               IB<=not(B);
+               S<=RS;
+            end if;
+        end if;
+    end process;

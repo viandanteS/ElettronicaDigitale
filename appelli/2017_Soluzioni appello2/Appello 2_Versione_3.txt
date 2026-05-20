@@ -1,0 +1,25 @@
+Entity Appello is:
+ port(A, B: in std_logic_vector(7 downto 0);
+         c: in std_logic_vector(1 downto 0);
+       Ris: out std_logic_vector(8 downto 0));
+end Appello;
+
+Architecture myApp of Appello is:
+ signal Ia, Ib, g: std_logic_vector(7 downto 0);
+ signal p, carry:  std_logic_vector(8 downto 0);
+
+ begin
+  Ia <= A when c(1)= '0' else
+        not(A) when c(1)= '1';
+  
+  Ib <= B when c(0)= '0' else
+       not(B) when c(0)= '1';
+
+  carry(0) <= c;
+  p(7 downto 0) <= Ia xor Ib;
+  p(8) <= p(7);
+  g <= Ia and Ib;
+  carry(7 downto 1) <= g or (p(7 downto 0) and carry(6 downto 0));
+  Ris <= p xor carry;
+
+end myApp; 

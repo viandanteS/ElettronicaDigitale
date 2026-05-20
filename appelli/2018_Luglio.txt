@@ -1,0 +1,8 @@
+Traccia di #elettronica #digitale del 17 luglio:
+
+1) Sommatore pipeline basato su stadi a tre operandi 
+inoltre definire e calcolare latenza e throughput della soluzione.
+
+2) out= f*(de+a+b+c)
+-definire il circuito 
+-definire tabella degli stati con almeno due configurazioni in ingresso
